@@ -128,7 +128,6 @@ service-discover service-token prune-legacy --service carbonio-message-dispatche
 # Limit token visibility as much as possible
 export -n CONSUL_HTTP_TOKEN
 trap - EXIT
-rc=$?
 cat << 'EOF'
 
 Sidecar Config (overridable by /etc/zextras/service-discover/carbonio-message-dispatcher-auth.env, apply with carbonio-message-dispatcher-setup)
@@ -159,4 +158,3 @@ Sidecar Config (overridable by /etc/zextras/service-discover/carbonio-message-di
 └────────────────┴─────────┘
 
 EOF
-exit "${rc}"
