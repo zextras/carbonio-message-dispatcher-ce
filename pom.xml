@@ -30,27 +30,10 @@ SPDX-License-Identifier: AGPL-3.0-only
     </repository>
   </repositories>
 
-  <profiles>
-    <profile>
-      <id>dev</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <properties>
-        <changelist>-SNAPSHOT</changelist>
-      </properties>
-    </profile>
-    <profile>
-      <id>prod</id>
-      <properties>
-        <changelist></changelist>
-      </properties>
-    </profile>
-  </profiles>
-
   <properties>
     <!-- Maven CI Friendly properties -->
     <revision>1.4.21</revision>
+    <changelist>-1</changelist>
     <!-- SonarQube -->
     <sonar.projectKey>com.zextras.carbonio.message.dispatcher:carbonio-message-dispatcher-ce</sonar.projectKey>
     <!-- Tests -->
