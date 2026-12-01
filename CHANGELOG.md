@@ -1,3 +1,9 @@
+## [1.4.23](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.22...v1.4.23) (2026-12-01)
+
+### Bug Fixes
+
+* [CO-4921] render the service-discover hcl from a packaged template ([#187](https://github.com/zextras/carbonio-message-dispatcher-ce/issues/187)) ([c28ed92](https://github.com/zextras/carbonio-message-dispatcher-ce/commit/c28ed92e00c39dcd1598d85fdf11c272a451d244))
+
 ## [1.4.22](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.21...v1.4.22) (2026-11-30)
 
 ## [1.4.21](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.20...v1.4.21) (2026-11-26)
