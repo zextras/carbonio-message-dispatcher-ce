@@ -42,7 +42,11 @@ case "$3" in
   *) exit 1 ;;
 esac
 EOF
-chmod +x "$TEST_DIR/bin/id" "$TEST_DIR/bin/consul"
+cat > "$TEST_DIR/bin/chown" <<EOF
+#!/bin/sh
+echo "\$1" > "$TEST_DIR/chown.args"
+EOF
+chmod +x "$TEST_DIR/bin/id" "$TEST_DIR/bin/consul" "$TEST_DIR/bin/chown"
 
 export PATH="$TEST_DIR/bin:$PATH"
 export MONGOOSEIM_TOML="$TEST_DIR/mongooseim.toml"
@@ -70,17 +74,21 @@ file_mode() {
   stat -c '%a' "$MONGOOSEIM_TOML" 2>/dev/null || stat -f '%Lp' "$MONGOOSEIM_TOML"
 }
 
-# A mode an operator tightened on a file full of credentials is not reset.
-chmod 600 "$MONGOOSEIM_TOML"
+# The file holds credentials: always 0640 root:carbonio-message-dispatcher, also on re-render.
+if [[ "$(file_mode)" != "640" || "$(cat "$TEST_DIR/chown.args")" != "root:carbonio-message-dispatcher" ]]; then
+  echo "render produced mode $(file_mode), owner $(cat "$TEST_DIR/chown.args")" >&2
+  exit 1
+fi
+chmod 644 "$MONGOOSEIM_TOML"
 "$CONFIG_SETUP"
-if [[ "$(file_mode)" != "600" ]]; then
-  echo "re-render reset the mode to $(file_mode)" >&2
+if [[ "$(file_mode)" != "640" ]]; then
+  echo "re-render kept mode $(file_mode)" >&2
   exit 1
 fi
 
 rm "$MONGOOSEIM_TOML"
 "$CONFIG_SETUP"
-if [[ "$(file_mode)" != "644" ]]; then
+if [[ "$(file_mode)" != "640" ]]; then
   echo "fresh install produced mode $(file_mode)" >&2
   exit 1
 fi
