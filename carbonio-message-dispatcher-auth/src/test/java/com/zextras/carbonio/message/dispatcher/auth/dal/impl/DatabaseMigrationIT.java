@@ -39,7 +39,7 @@ class DatabaseMigrationIT {
 
   @Test
   void freshInstallRunsAllMigrations() {
-    assertEquals("7", databaseManager.getDatabaseVersion());
+    assertEquals("8", databaseManager.getDatabaseVersion());
     assertTrue(databaseManager.isDatabaseLive());
     assertTrue(databaseManager.isDatabaseCorrectVersion());
   }
@@ -68,12 +68,21 @@ class DatabaseMigrationIT {
           Statement stmt = conn.createStatement()) {
         stmt.execute("CREATE TABLE database_version (version VARCHAR(16) NOT NULL PRIMARY KEY)");
         stmt.execute("INSERT INTO database_version VALUES ('6.2.1')");
+        // MongooseIM owns these tables on a pre-Flyway database
+        stmt.execute(
+            "CREATE TABLE rosterusers (server varchar(250) NOT NULL, username varchar(250) NOT"
+                + " NULL, jid text NOT NULL, nick text NOT NULL, subscription character(1) NOT"
+                + " NULL, ask character(1) NOT NULL, askmessage text NOT NULL, created_at TIMESTAMP"
+                + " NOT NULL DEFAULT now(), PRIMARY KEY (server, username, jid))");
+        stmt.execute(
+            "CREATE TABLE muc_light_occupants (room_id BIGINT NOT NULL, luser VARCHAR(250) NOT"
+                + " NULL, lserver VARCHAR(250) NOT NULL, aff SMALLINT NOT NULL)");
       }
 
       DatabaseManagerFlyway legacyManager = new DatabaseManagerFlyway(legacyDataSource);
       legacyManager.initialize();
 
-      assertEquals("7", legacyManager.getDatabaseVersion());
+      assertEquals("8", legacyManager.getDatabaseVersion());
       assertTrue(legacyManager.isDatabaseCorrectVersion());
 
       for (String table : List.of("fast_auth_token", "pin_message", "blocklist")) {
