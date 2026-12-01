@@ -124,6 +124,9 @@ if [[ "${MAIN_PID}" != "0" && "$(cat "/proc/${MAIN_PID}/comm" 2>/dev/null)" != "
   timeout 60 runuser -u carbonio-message-dispatcher -- /opt/zextras/common/bin/mongooseimctl stop || true
 fi
 systemctl restart --no-block carbonio-message-dispatcher.service
+if [[ -z "$(consul kv get carbonio-message-dispatcher-db/db-password 2>/dev/null)" ]]; then
+  echo "The database is not bootstrapped yet: the Message Dispatcher will start automatically after carbonio-message-dispatcher-db-bootstrap is run."
+fi
 
 # Remove tokens created by previous versions of this script (needs the bootstrap token)
 service-discover service-token prune-legacy --service carbonio-message-dispatcher --policy "${POLICY_NAME}"
