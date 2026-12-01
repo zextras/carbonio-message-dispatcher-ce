@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
+# Generated from mongooseim.toml.in at every service start: manual edits to the rendered file are overwritten.
+
 [general]
   loglevel = "notice"
   hosts = ["carbonio"]
@@ -110,3 +112,16 @@
 
 [services.service_mongoose_system_metrics]
   report = false
+
+[outgoing_pools.http.http_pool]
+  scope = "global"
+  workers = 100
+
+[outgoing_pools.http.http_pool.connection]
+  host = "http://127.78.0.10:20001"
+  request_timeout = 5000
+
+[modules.mod_event_pusher.http]
+  [[modules.mod_event_pusher.http.handlers]]
+    pool_name = "http_pool"
+    path = "/notifications"
