@@ -8,6 +8,7 @@ PartOf=carbonio.target
 
 [Service]
 Type=simple
+ExecStartPre=+/usr/bin/carbonio-message-dispatcher-config-setup
 ExecStartPre=/usr/bin/carbonio-message-dispatcher-wait-db
 ExecStart=/opt/zextras/common/bin/mongooseimctl foreground
 User=carbonio-message-dispatcher

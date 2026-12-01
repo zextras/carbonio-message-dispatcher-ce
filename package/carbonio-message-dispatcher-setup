@@ -107,8 +107,6 @@ chmod 0600 /etc/systemd/system/carbonio-message-dispatcher-auth.service.d/overri
 
 systemctl daemon-reload
 
-carbonio-message-dispatcher-config-setup
-
 consul reload
 
 echo "==========================================================================================="
@@ -120,7 +118,7 @@ systemctl restart carbonio-message-dispatcher-auth-sidecar.service
 systemctl restart carbonio-message-dispatcher-http-sidecar.service
 systemctl restart carbonio-message-dispatcher-xmpp-sidecar.service
 systemctl restart carbonio-message-dispatcher-auth.service
-systemctl restart carbonio-message-dispatcher.service
+systemctl restart --no-block carbonio-message-dispatcher.service
 
 # Remove tokens created by previous versions of this script (needs the bootstrap token)
 service-discover service-token prune-legacy --service carbonio-message-dispatcher --policy "${POLICY_NAME}"
