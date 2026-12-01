@@ -1,0 +1,34 @@
+diff --git a/src/ejabberd_app.erl b/src/ejabberd_app.erl
+index d45751ade..a26e34558 100644
+--- a/src/ejabberd_app.erl
++++ b/src/ejabberd_app.erl
+@@ -68,7 +68,7 @@ do_start() ->
+     mongoose_system_probes:start(),
+     mongoose_router:start(),
+     mongoose_wpool:ensure_started(),
+-    mongoose_wpool:start_configured_pools(),
++    ensure_pools_started(mongoose_wpool:start_configured_pools()),
+     %% ejabberd_sm is started separately because it may use one of the outgoing_pools
+     %% but some outgoing_pools should be started only with ejabberd_sup already running
+     ejabberd_sm:start(),
+@@ -111,6 +111,20 @@ stop(#{stopped_count := StoppedCount}) ->
+     %% That is why we call mnesia:stop() inside of db_init_mnesia() instead.
+     ok.
+
++-spec ensure_pools_started([{ok, pid()} | {error, term()}]) -> ok.
++ensure_pools_started(Results) ->
++    case [Result || Result <- Results, not is_pool_started(Result)] of
++        [] ->
++            ok;
++        Failed ->
++            error({outgoing_pools_failed_to_start, Failed})
++    end.
++
++is_pool_started({ok, Pid}) when is_pid(Pid) ->
++    true;
++is_pool_started(_) ->
++    false.
++
+ %%%
+ %%% PID file
+ %%%
