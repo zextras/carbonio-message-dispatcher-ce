@@ -23,38 +23,45 @@ fi
 
 get_consul_kv() {
   KEY=$1
-  CONSUL_VALUE=$(consul kv get "$KEY" || echo "")
+  CONSUL_VALUE=""
+  CONSUL_VALUE=$(consul kv get "$KEY" 2>/dev/null) || CONSUL_VALUE=""
+}
+
+consul_unavailable() {
+  if [[ -s "${MONGOOSEIM_TOML}" ]] && ! grep -qF -e '<db-password>' -e '<api-username>' -e '<api-password>' "${MONGOOSEIM_TOML}"; then
+    echo "Consul could not be read or written, keeping the existing ${MONGOOSEIM_TOML}"
+    exit 0
+  fi
+  printf '%s\n' "$@"
+  exit 1
 }
 
 # Substitute database password
-get_consul_kv "${DB_SERVICE_NAME}/db-password" >/dev/null 2>&1; DB_PASSWORD=$CONSUL_VALUE
+get_consul_kv "${DB_SERVICE_NAME}/db-password"; DB_PASSWORD=$CONSUL_VALUE
 if [[ "$DB_PASSWORD" == "" ]]; then
-  echo "Carbonio Message Dispatcher database password not found."
-  echo "Please install carbonio-message-dispatcher-db and run carbonio-message-dispatcher-db-bootstrap command."
-  exit 1
+  consul_unavailable \
+    "Carbonio Message Dispatcher database password not found in Consul, or Consul is not reachable." \
+    "Please install carbonio-message-dispatcher-db and run carbonio-message-dispatcher-db-bootstrap command."
 fi
 
 # Substitute API username
-get_consul_kv "${MAIN_SERVICE_NAME}/api/username" >/dev/null 2>&1; API_USERNAME=$CONSUL_VALUE
+get_consul_kv "${MAIN_SERVICE_NAME}/api/username"; API_USERNAME=$CONSUL_VALUE
 if [[ "$API_USERNAME" == "" ]]; then
-  if ! consul kv put "${MAIN_SERVICE_NAME}/api/username" "${MAIN_SERVICE_NAME}"; then
-    echo "Cannot put a key value pair in Consul"
-    exit 1
+  printf '%s' "$MAIN_SERVICE_NAME" | consul kv put -cas -modify-index=0 "${MAIN_SERVICE_NAME}/api/username" - >/dev/null 2>&1 || true
+  get_consul_kv "${MAIN_SERVICE_NAME}/api/username"; API_USERNAME=$CONSUL_VALUE
+  if [[ "$API_USERNAME" == "" ]]; then
+    consul_unavailable "Cannot put or get the API username in Consul"
   fi
-  API_USERNAME="$MAIN_SERVICE_NAME"
 fi
 
 # Substitute API password
-get_consul_kv "${MAIN_SERVICE_NAME}/api/password" >/dev/null 2>&1; API_PASSWORD=$CONSUL_VALUE
+get_consul_kv "${MAIN_SERVICE_NAME}/api/password"; API_PASSWORD=$CONSUL_VALUE
 if [[ "$API_PASSWORD" == "" ]]; then
-  if ! (openssl rand -hex 16 | tr -d '\n' | consul kv put "${MAIN_SERVICE_NAME}/api/password" -); then
-    echo "Cannot put a key value pair in Consul"
-    exit 1
-  fi
-  get_consul_kv "${MAIN_SERVICE_NAME}/api/password" >/dev/null 2>&1; API_PASSWORD=$CONSUL_VALUE
+  NEW_API_PASSWORD=$(openssl rand -hex 16)
+  printf '%s' "$NEW_API_PASSWORD" | consul kv put -cas -modify-index=0 "${MAIN_SERVICE_NAME}/api/password" - >/dev/null 2>&1 || true
+  get_consul_kv "${MAIN_SERVICE_NAME}/api/password"; API_PASSWORD=$CONSUL_VALUE
   if [[ "$API_PASSWORD" == "" ]]; then
-    echo "Cannot get a key value pair in Consul"
-    exit 1
+    consul_unavailable "Cannot put or get the API password in Consul"
   fi
 fi
 

@@ -34,6 +34,7 @@ echo 0
 EOF
 cat > "$TEST_DIR/bin/consul" <<'EOF'
 #!/bin/sh
+[ -n "$STUB_CONSUL_DOWN" ] && exit 1
 case "$3" in
   carbonio-message-dispatcher-db/db-password) printf '%s\n' "$STUB_DB_PASSWORD" ;;
   carbonio-message-dispatcher/api/username) printf '%s\n' "$STUB_API_USERNAME" ;;
@@ -100,3 +101,25 @@ if "$CONFIG_SETUP" >/dev/null 2>&1; then
   exit 1
 fi
 grep -Fq 'password = "db\\&pass|word"' "$MONGOOSEIM_TOML"
+
+# Consul down: a good rendered config is kept and the start goes on.
+BEFORE=$(cat "$MONGOOSEIM_TOML")
+STUB_CONSUL_DOWN=1 "$CONFIG_SETUP" >/dev/null
+[[ "$(cat "$MONGOOSEIM_TOML")" == "$BEFORE" ]]
+
+# Consul down and a placeholder still in the file: nothing usable, fail.
+cp "$MONGOOSEIM_TOML" "$TEST_DIR/good.toml"
+echo 'password = "<db-password>"' >> "$MONGOOSEIM_TOML"
+if STUB_CONSUL_DOWN=1 "$CONFIG_SETUP" >/dev/null 2>&1; then
+  echo "config-setup kept a config with a placeholder" >&2
+  exit 1
+fi
+cp "$TEST_DIR/good.toml" "$MONGOOSEIM_TOML"
+
+# Consul down and no config at all: fail with the honest message.
+rm "$MONGOOSEIM_TOML"
+if OUT=$(STUB_CONSUL_DOWN=1 "$CONFIG_SETUP" 2>&1); then
+  echo "config-setup succeeded with no Consul and no config" >&2
+  exit 1
+fi
+grep -Fq 'or Consul is not reachable' <<<"$OUT"
