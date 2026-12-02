@@ -34,6 +34,7 @@ echo 0
 EOF
 cat > "$TEST_DIR/bin/consul" <<'EOF'
 #!/bin/sh
+[ -n "$STUB_CONSUL_DOWN" ] && exit 1
 case "$3" in
   carbonio-message-dispatcher-db/db-password) printf '%s\n' "$STUB_DB_PASSWORD" ;;
   carbonio-message-dispatcher/api/username) printf '%s\n' "$STUB_API_USERNAME" ;;
@@ -41,7 +42,11 @@ case "$3" in
   *) exit 1 ;;
 esac
 EOF
-chmod +x "$TEST_DIR/bin/id" "$TEST_DIR/bin/consul"
+cat > "$TEST_DIR/bin/chown" <<EOF
+#!/bin/sh
+echo "\$1" > "$TEST_DIR/chown.args"
+EOF
+chmod +x "$TEST_DIR/bin/id" "$TEST_DIR/bin/consul" "$TEST_DIR/bin/chown"
 
 export PATH="$TEST_DIR/bin:$PATH"
 export MONGOOSEIM_TOML="$TEST_DIR/mongooseim.toml"
@@ -69,17 +74,21 @@ file_mode() {
   stat -c '%a' "$MONGOOSEIM_TOML" 2>/dev/null || stat -f '%Lp' "$MONGOOSEIM_TOML"
 }
 
-# A mode an operator tightened on a file full of credentials is not reset.
-chmod 600 "$MONGOOSEIM_TOML"
+# The file holds credentials: always 0640 root:carbonio-message-dispatcher, also on re-render.
+if [[ "$(file_mode)" != "640" || "$(cat "$TEST_DIR/chown.args")" != "root:carbonio-message-dispatcher" ]]; then
+  echo "render produced mode $(file_mode), owner $(cat "$TEST_DIR/chown.args")" >&2
+  exit 1
+fi
+chmod 644 "$MONGOOSEIM_TOML"
 "$CONFIG_SETUP"
-if [[ "$(file_mode)" != "600" ]]; then
-  echo "re-render reset the mode to $(file_mode)" >&2
+if [[ "$(file_mode)" != "640" ]]; then
+  echo "re-render kept mode $(file_mode)" >&2
   exit 1
 fi
 
 rm "$MONGOOSEIM_TOML"
 "$CONFIG_SETUP"
-if [[ "$(file_mode)" != "644" ]]; then
+if [[ "$(file_mode)" != "640" ]]; then
   echo "fresh install produced mode $(file_mode)" >&2
   exit 1
 fi
@@ -100,3 +109,25 @@ if "$CONFIG_SETUP" >/dev/null 2>&1; then
   exit 1
 fi
 grep -Fq 'password = "db\\&pass|word"' "$MONGOOSEIM_TOML"
+
+# Consul down: a good rendered config is kept and the start goes on.
+BEFORE=$(cat "$MONGOOSEIM_TOML")
+STUB_CONSUL_DOWN=1 "$CONFIG_SETUP" >/dev/null
+[[ "$(cat "$MONGOOSEIM_TOML")" == "$BEFORE" ]]
+
+# Consul down and a placeholder still in the file: nothing usable, fail.
+cp "$MONGOOSEIM_TOML" "$TEST_DIR/good.toml"
+echo 'password = "<db-password>"' >> "$MONGOOSEIM_TOML"
+if STUB_CONSUL_DOWN=1 "$CONFIG_SETUP" >/dev/null 2>&1; then
+  echo "config-setup kept a config with a placeholder" >&2
+  exit 1
+fi
+cp "$TEST_DIR/good.toml" "$MONGOOSEIM_TOML"
+
+# Consul down and no config at all: fail with the honest message.
+rm "$MONGOOSEIM_TOML"
+if OUT=$(STUB_CONSUL_DOWN=1 "$CONFIG_SETUP" 2>&1); then
+  echo "config-setup succeeded with no Consul and no config" >&2
+  exit 1
+fi
+grep -Fq 'or Consul is not reachable' <<<"$OUT"

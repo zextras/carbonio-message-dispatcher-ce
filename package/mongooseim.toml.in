@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
+# Generated from mongooseim.toml.in at every service start: manual edits to the rendered file are overwritten.
+
 [general]
   loglevel = "notice"
   hosts = ["carbonio"]
