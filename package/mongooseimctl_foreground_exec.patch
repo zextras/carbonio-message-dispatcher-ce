@@ -1,0 +1,13 @@
+diff --git a/rel/files/mongooseimctl b/rel/files/mongooseimctl
+index fdd1eb941..fb8417516 100755
+--- a/rel/files/mongooseimctl
++++ b/rel/files/mongooseimctl
+@@ -165,7 +165,7 @@ live ()
+ # start non-interactive server still attached to terminal
+ foreground ()
+ {
+-    "$RUNNER_SCRIPT_DIR"/mongooseim foreground
++    exec "$RUNNER_SCRIPT_DIR"/mongooseim foreground
+ }
+
+ help ()

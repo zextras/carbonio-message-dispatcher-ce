@@ -48,6 +48,7 @@ source=(
   "carbonio-message-dispatcher-http-template.hcl"
   "carbonio-message-dispatcher-setup"
   "carbonio-message-dispatcher-config-setup"
+  "carbonio-message-dispatcher-wait-db"
   "carbonio-message-dispatcher-xmpp-sidecar.service"
   "carbonio-message-dispatcher-xmpp-sidecar-legacy.service"
   "carbonio-message-dispatcher-xmpp-template.hcl"
@@ -58,6 +59,8 @@ source=(
   "intentions-xmpp.json"
   "logback.xml"
   "mod_event_pusher_http_defaults.patch"
+  "mongooseim_fail_boot_on_pool_error.patch"
+  "mongooseimctl_foreground_exec.patch"
   "mongooseim.toml.in"
   "policies.json"
   "service-protocol-auth.json"
@@ -78,18 +81,21 @@ sha256sums=(
   'cd90dbf036636ac65d42f8dc50d0e16c0967b087d6f93bad576a95c276063706'
   '5f0ce69d533abefae4924197175e851188b03fb7ca4820d5a2c1a0706c35eec2'
   'fb933ea1f48fd4b94750c733e7b02fc2642e53b1125f04d7d7033ade5e328321'
-  '8fabbc1ab3f0fe8139ee4d3567265a2a800320588dc2c8ccb136bf5123b42ad6'
+  '1646c03c86dab790cb66f8e86639860a2d18ef9eb95758c578ebb6b6f9c6385f'
   '3fec8ebfdf41e0ea3ddcc6764f194d74b6b23e5806a193b4b4c457555759e616'
+  '4f1b769dd6fe197d0c5ef1d9893903c0c5c6331542d31fa1d3f8f1ff0c720716'
   'ee5731838e73e62ece136f131e532a28adb0985f618b17510f75f1d20239db5e'
   '4c90fd6957d2c8a0c5dd3335b5307c69deb5a7266be08f18a765d0a34947bf34'
   'ef475f1b93ed245f767b874576fee82e8a7d906bd7a5806f53d4f5f919ec3b85'
-  '558c6af9f3ad6f20dae7e425a395b518f56d422605f1edfce9cf4c7bc952af66'
+  'ee63fa0ab98509d271a968f108f58138eac6fb4b88d4bfcdc6876fbb0b1fe2ce'
   'a55ee89a02e901831baf61faa3b22127ae93e4cccac8d6f1032bfa4202985089'
   '81f6a739f1f23b557e51b5a97d6696807e29df1c89c75fb1a5fca6bf5d649ab1'
   'ab4d315f68548e591d5fd5df6271061266a2b19f586149d96d444f692b71c42d'
   '7e6167a5a6bae0fdadef2f0990f25b6a52e48917a544545fbb35a45d1b26f734'
   'b11cfce893513ae3c250ff2de11ced3ee8d90263f97b22bd9b473c466dba7225'
   'f10ba88f9bcfff6c174f8527eb264a0ce4d5507c7acf09561cfd331f75bf2726'
+  '1de46b26727dbbad3513162d3310c887ef2a4c16955a55c10e29c500a3f5efbb'
+  'f18172ca7759d3ebc523bb24045239b0673b1e344466bc637dd76f94b3c7d5dd'
   '8da0312f6ed8ab7314e1d33cdac329683949ceb553fb949bbe0b2fda466ccd93'
   '073efa7ea1a80e06a53c1678d0fa18b81f407a3b08b403adac6a6b4b2906880f'
   '042ab0cb14f9dbad8d9e18200c0577a34d83c866cefadcf5e1fdfe0d74f39f64'
@@ -105,6 +111,8 @@ backup=(
 prepare() {
   cd "${srcdir}/mongooseim"
   patch -Np1 -i ../mod_event_pusher_http_defaults.patch
+  patch -Np1 -i ../mongooseim_fail_boot_on_pool_error.patch
+  patch -Np1 -i ../mongooseimctl_foreground_exec.patch
 }
 
 build() {
@@ -273,6 +281,8 @@ _package_common() {
     "${pkgdir}/usr/bin/carbonio-message-dispatcher-setup"
   install -Dm755 carbonio-message-dispatcher-config-setup \
     "${pkgdir}/usr/bin/carbonio-message-dispatcher-config-setup"
+  install -Dm755 carbonio-message-dispatcher-wait-db \
+    "${pkgdir}/usr/bin/carbonio-message-dispatcher-wait-db"
   install -Dm644 611-carbonio-message-dispatcher.sh \
     "${pkgdir}/etc/zextras/pending-setups.d/611-carbonio-message-dispatcher.sh"
   install -Dm644 carbonio-message-dispatcher.service \
