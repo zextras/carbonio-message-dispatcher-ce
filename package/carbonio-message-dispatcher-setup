@@ -107,8 +107,6 @@ chmod 0600 /etc/systemd/system/carbonio-message-dispatcher-auth.service.d/overri
 
 systemctl daemon-reload
 
-carbonio-message-dispatcher-config-setup
-
 consul reload
 
 echo "==========================================================================================="
@@ -116,11 +114,19 @@ echo "Carbonio Message Dispatcher correctly set!"
 echo "Database migration is now performed automatically, there's no need to do it manually anymore."
 echo "==========================================================================================="
 
-systemctl restart carbonio-message-dispatcher-auth.service
-systemctl restart carbonio-message-dispatcher.service
 systemctl restart carbonio-message-dispatcher-auth-sidecar.service
 systemctl restart carbonio-message-dispatcher-http-sidecar.service
 systemctl restart carbonio-message-dispatcher-xmpp-sidecar.service
+systemctl restart carbonio-message-dispatcher-auth.service
+MAIN_PID=$(systemctl show -p MainPID --value carbonio-message-dispatcher.service)
+# A pre-exec unit runs under a bash wrapper that dies on SIGTERM, so systemd would SIGKILL beam.smp
+if [[ "${MAIN_PID}" != "0" && "$(cat "/proc/${MAIN_PID}/comm" 2>/dev/null)" != "beam.smp" ]]; then
+  timeout 60 runuser -u carbonio-message-dispatcher -- /opt/zextras/common/bin/mongooseimctl stop || true
+fi
+systemctl restart --no-block carbonio-message-dispatcher.service
+if [[ -z "$(consul kv get carbonio-message-dispatcher-db/db-password 2>/dev/null)" ]]; then
+  echo "The database is not bootstrapped yet: the Message Dispatcher will start automatically after carbonio-message-dispatcher-db-bootstrap is run."
+fi
 
 # Remove tokens created by previous versions of this script (needs the bootstrap token)
 service-discover service-token prune-legacy --service carbonio-message-dispatcher --policy "${POLICY_NAME}"

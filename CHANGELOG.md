@@ -1,3 +1,15 @@
+## [1.4.25](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.24...v1.4.25) (2026-12-02)
+
+### Bug Fixes
+
+* [CO-4948] render the MongooseIM config when the service starts ([#194](https://github.com/zextras/carbonio-message-dispatcher-ce/issues/194)) ([135f917](https://github.com/zextras/carbonio-message-dispatcher-ce/commit/135f917e40894a86961d98b078d7b300c249b914))
+
+## [1.4.24](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.23...v1.4.24) (2026-12-02)
+
+### Bug Fixes
+
+* [CO-4327] wait for the dispatcher DB at start, fail without it and bound the stop ([#193](https://github.com/zextras/carbonio-message-dispatcher-ce/issues/193)) ([4de188c](https://github.com/zextras/carbonio-message-dispatcher-ce/commit/4de188ca39d3daae03845a819071b471633cd1e7))
+
 ## [1.4.23](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.22...v1.4.23) (2026-12-01)
 
 ### Bug Fixes

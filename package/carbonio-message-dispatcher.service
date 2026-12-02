@@ -1,22 +1,24 @@
 [Unit]
 Description=Carbonio Message Dispatcher daemon
 Documentation=https://docs.zextras.com/
-Wants=network.target
+Wants=network.target carbonio-message-dispatcher-http-sidecar.service
 Requires=network-online.target
-After=network-online.target
+After=network-online.target carbonio-message-dispatcher-http-sidecar.service
 PartOf=carbonio.target
 
 [Service]
 Type=simple
+ExecStartPre=+/usr/bin/carbonio-message-dispatcher-config-setup
+ExecStartPre=/usr/bin/carbonio-message-dispatcher-wait-db
 ExecStart=/opt/zextras/common/bin/mongooseimctl foreground
-ExecStop=/opt/zextras/common/bin/mongooseimctl stop
 User=carbonio-message-dispatcher
 Group=carbonio-message-dispatcher
 Restart=on-failure
 RestartSec=15
 LimitNOFILE=65536
-TimeoutSec=60s
-TimeoutStopSec=120s
+KillMode=mixed
+TimeoutStartSec=60s
+TimeoutStopSec=60s
 
 [Install]
 WantedBy=carbonio.target multi-user.target

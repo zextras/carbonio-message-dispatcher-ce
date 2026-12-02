@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# SPDX-FileCopyrightText: 2026 Zextras <https://www.zextras.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+
+HOST="${WAIT_DB_HOST:-127.78.0.10}"
+PORT="${WAIT_DB_PORT:-20000}"
+DEADLINE="${WAIT_DB_DEADLINE:-45}"
+
+probe() {
+  # shellcheck disable=SC2016
+  timeout 5 bash -c '
+    exec 3<>"/dev/tcp/$1/$2" || exit 1
+    printf "\x00\x00\x00\x08\x04\xd2\x16\x2f" >&3 || exit 1
+    IFS= read -r -n 1 -t 3 -u 3 reply || exit 1
+    [[ $reply == S || $reply == N ]]
+  ' _ "${HOST}" "${PORT}" 2>/dev/null
+}
+
+start=${SECONDS}
+while ! probe; do
+  if ((SECONDS - start >= DEADLINE)); then
+    echo "carbonio-message-dispatcher: database not reachable via ${HOST}:${PORT} after ${DEADLINE}s, starting anyway"
+    exit 0
+  fi
+  sleep 2
+done
+echo "carbonio-message-dispatcher: database reachable via ${HOST}:${PORT}"
+exit 0
