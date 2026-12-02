@@ -1,3 +1,9 @@
+## [1.4.26](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.25...v1.4.26) (2026-12-02)
+
+### Bug Fixes
+
+* [CO-4949] let WSC own the group size limit in MUC light ([#196](https://github.com/zextras/carbonio-message-dispatcher-ce/issues/196)) ([d51b95c](https://github.com/zextras/carbonio-message-dispatcher-ce/commit/d51b95c3def5c7c546d1652fc710cd411e0f3099))
+
 ## [1.4.25](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.24...v1.4.25) (2026-12-02)
 
 ### Bug Fixes
