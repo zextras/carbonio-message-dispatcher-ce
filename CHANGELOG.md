@@ -1,3 +1,5 @@
+## [1.4.28](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.27...v1.4.28) (2026-12-10)
+
 ## [1.4.27](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.26...v1.4.27) (2026-12-07)
 
 ## [1.4.26](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.25...v1.4.26) (2026-12-02)
