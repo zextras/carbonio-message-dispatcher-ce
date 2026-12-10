@@ -3,6 +3,8 @@
   "extends": [
     "github>zextras/infra-renovate-config",
     "github>zextras/infra-renovate-config:docker",
-    "github>zextras/infra-renovate-config:java"
+    "github>zextras/infra-renovate-config:java",
+    "github>zextras/infra-renovate-config:carbonioPlatform",
+    "github>zextras/infra-renovate-config:groupByUpdateType"
   ]
 }
