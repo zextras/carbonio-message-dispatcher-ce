@@ -30,7 +30,7 @@ List of third-party dependencies grouped by their license type.
 
     BSD-2-Clause:
 
-        * PostgreSQL JDBC Driver (org.postgresql:postgresql:42.7.11 - https://jdbc.postgresql.org)
+        * PostgreSQL JDBC Driver (org.postgresql:postgresql:42.7.12 - https://jdbc.postgresql.org)
 
     EPL 2.0:
 
