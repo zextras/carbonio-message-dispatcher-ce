@@ -1,3 +1,10 @@
+## [1.4.29](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.28...v1.4.29) (2026-12-15)
+
+### Bug Fixes
+
+* **deps:** update all minor updates ([#202](https://github.com/zextras/carbonio-message-dispatcher-ce/issues/202)) ([679427b](https://github.com/zextras/carbonio-message-dispatcher-ce/commit/679427b2dfc6040dcf9d8666b7bd5b7093511a2b))
+* **deps:** update all patch updates ([#201](https://github.com/zextras/carbonio-message-dispatcher-ce/issues/201)) ([0c6509c](https://github.com/zextras/carbonio-message-dispatcher-ce/commit/0c6509c9a74cee1f341bcc7b3718eca64752a04a))
+
 ## [1.4.28](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.27...v1.4.28) (2026-12-10)
 
 ## [1.4.27](https://github.com/zextras/carbonio-message-dispatcher-ce/compare/v1.4.26...v1.4.27) (2026-12-07)
