@@ -3,7 +3,7 @@ List of third-party dependencies grouped by their license type.
 
     AGPL-3.0-only:
 
-        * Carbonio User Management - REST SDK (com.zextras.carbonio.user-management:carbonio-user-management-rest-sdk:1.4.12 - no url defined)
+        * Carbonio User Management - REST SDK (com.zextras.carbonio.user-management:carbonio-user-management-rest-sdk:1.4.16 - no url defined)
 
     Apache 2.0:
 
@@ -46,8 +46,8 @@ List of third-party dependencies grouped by their license type.
         * Core :: Sessions (org.eclipse.jetty:jetty-session:12.1.16 - https://jetty.org/jetty-core/jetty-session)
         * Core :: Utilities (org.eclipse.jetty:jetty-util:12.1.16 - https://jetty.org/jetty-core/jetty-util)
         * EE10 :: Servlet (org.eclipse.jetty.ee10:jetty-ee10-servlet:12.1.16 - https://jetty.org/jetty-ee10/jetty-ee10-servlet)
-        * Logback Classic Module (ch.qos.logback:logback-classic:1.6.8 - http://logback.qos.ch/logback-classic)
-        * Logback Core Module (ch.qos.logback:logback-core:1.6.8 - http://logback.qos.ch/logback-core)
+        * Logback Classic Module (ch.qos.logback:logback-classic:1.6.10 - http://logback.qos.ch/logback-classic)
+        * Logback Core Module (ch.qos.logback:logback-core:1.6.10 - http://logback.qos.ch/logback-core)
 
     GPL2 w/ CPE:
 
@@ -56,8 +56,8 @@ List of third-party dependencies grouped by their license type.
 
     LGPL-2.1-only:
 
-        * Logback Classic Module (ch.qos.logback:logback-classic:1.6.8 - http://logback.qos.ch/logback-classic)
-        * Logback Core Module (ch.qos.logback:logback-core:1.6.8 - http://logback.qos.ch/logback-core)
+        * Logback Classic Module (ch.qos.logback:logback-classic:1.6.10 - http://logback.qos.ch/logback-classic)
+        * Logback Core Module (ch.qos.logback:logback-core:1.6.10 - http://logback.qos.ch/logback-core)
 
     MIT:
 
