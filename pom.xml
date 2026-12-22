@@ -46,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-only
     <maven.compiler.target>21</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- Carbonio User Management -->
-    <carbonio-user-management-rest-sdk.version>1.4.12</carbonio-user-management-rest-sdk.version>
+    <carbonio-user-management-rest-sdk.version>1.4.19</carbonio-user-management-rest-sdk.version>
     <!-- Database -->
     <flyway-database-postgresql.version>12.11.0</flyway-database-postgresql.version>
     <jackson-annotations.version>2.23</jackson-annotations.version>
@@ -71,7 +71,7 @@ SPDX-License-Identifier: AGPL-3.0-only
     <guava.version>33.6.0-jre</guava.version>
     <!-- Logging -->
     <org.slf4j-api.version>2.0.20</org.slf4j-api.version>
-    <logback-classic.version>1.6.8</logback-classic.version>
+    <logback-classic.version>1.6.10</logback-classic.version>
     <!-- Plugins -->
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
     <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
